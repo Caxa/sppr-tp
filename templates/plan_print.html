@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>План восстановления</title>
+    <link rel="stylesheet" href="/static/lib/leaflet/leaflet.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; color: #111; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        h2 { font-size: 16px; margin: 20px 0 6px; }
+        .meta { color: #555; font-size: 13px; margin-bottom: 12px; }
+        .verdict { padding: 8px 10px; border-radius: 4px; margin: 10px 0; font-weight: bold; }
+        .ok { background: #e3f7e9; color: #1e7a3d; }
+        .fail { background: #fdeaea; color: #b8382f; }
+        table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
+        th { background: #eee; }
+        .late { color: #b8382f; }
+        #map { height: 420px; margin: 12px 0; border: 1px solid #999; }
+        .legend { font-size: 12px; color: #555; }
+        .toolbar { margin: 12px 0; }
+        .toolbar button { padding: 8px 14px; font-size: 14px; }
+        .rank-marker span { display:flex; align-items:center; justify-content:center; width:26px; height:26px;
+            border-radius:50%; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.4); color:#fff; font-weight:bold; font-size:12px; }
+        .brigade-marker span { display:flex; align-items:center; justify-content:center; width:26px; height:26px;
+            border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.4); color:#fff; font-weight:bold; font-size:11px; background:#2c3e50; }
+        @media print { .toolbar { display: none; } body { margin: 10mm; } #map { height: 150mm; } }
+    </style>
+</head>
+<body>
+    <div class="toolbar"><button onclick="window.print()">Печать / сохранить в PDF</button></div>
+    <h1>План восстановительных работ на направлении</h1>
+    <div class="meta">Составлен {{ generated_at }} · оператор {{ display_name }} · директивный срок {{ "%g"|format(plan.deadline_days) }} сут
+        · согласованность экспертов W = {{ "%.2f"|format(plan.kendall_w) }}</div>
+
+    {% if plan.queue|length == 0 %}
+        <div class="verdict ok">Поражённых объектов нет.</div>
+    {% elif plan.feasible %}
+        <div class="verdict ok">Все {{ plan.queue|length }} объектов восстанавливаются за {{ "%.1f"|format(plan.opening_days) }} сут — в директивный срок.</div>
+    {% else %}
+        <div class="verdict fail">В директивный срок укладываются {{ plan.queue|length - plan.deferred|length }} из {{ plan.queue|length }} объектов.
+            Полное восстановление — {{ "%.1f"|format(plan.opening_days) }} сут. Отложенные объекты — в конце документа.</div>
+    {% endif %}
+
+    <div id="map"></div>
+    <div class="legend">Номера на карте — очередь восстановления; квадраты — бригады (Б1, Б2…); пунктир — маршруты бригад (красный — объект за директивным сроком).</div>
+
+    {% for b in plan.brigades %}
+    <h2>{{ b.name }} — боеспособность {{ "%g"|format(b.strength) }} %, {{ "%g"|format(b.effective_productivity) }} чел·ч/сут</h2>
+    {% if not b.active %}
+        <p>Небоеспособна, задачи не назначены.</p>
+    {% elif b.tasks|length == 0 %}
+        <p>Задач не назначено.</p>
+    {% else %}
+    <table>
+        <tr><th>№</th><th>Объект</th><th>Основание</th><th>Переезд, км</th><th>Начало, сут</th><th>Окончание, сут</th><th>В срок</th></tr>
+        {% for t in b.tasks %}
+        <tr class="{{ '' if t.in_time else 'late' }}">
+            <td>{{ t.position }}</td><td>{{ t.name }}</td><td>{{ t.reason }}</td>
+            <td>{{ "%.0f"|format(t.distance_km) }}</td><td>{{ "%.1f"|format(t.start_days) }}</td><td>{{ "%.1f"|format(t.finish_days) }}</td>
+            <td>{{ 'да' if t.in_time else 'нет' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+    {% endfor %}
+
+    {% if plan.deferred %}
+    <h2>Отложенные объекты (не успевают к директивному сроку)</h2>
+    <table>
+        <tr><th>№</th><th>Объект</th><th>Основание</th><th>Окончание, сут</th></tr>
+        {% for o in plan.deferred %}
+        <tr><td>{{ o.position }}</td><td>{{ o.name }}</td><td>{{ o.reason }}</td>
+            <td>{{ "%.1f"|format(o.finish_days) if o.finish_days is defined else '—' }}</td></tr>
+        {% endfor %}
+    </table>
+    {% endif %}
+
+    <p class="legend">Очерёдность определена по методике присвоения индекса приоритета железнодорожным объектам
+        (Горюхов В. А., 2024).</p>
+
+    <script src="/static/lib/leaflet/leaflet.js"></script>
+    <script>
+        const plan = {{ plan|tojson }};
+        const colors = ['#c0392b', '#e67e22', '#d4ac0d', '#2980b9', '#7f8c8d', '#95a5a6'];
+        const map = L.map('map', { zoomControl: false });
+        map.attributionControl.setPrefix(false);
+        L.tileLayer('/tiles/{z}/{x}/{y}.png?v=2', { minZoom: 2, maxZoom: 18 }).addTo(map);
+        const points = [];
+        for (const o of plan.queue) {
+            const color = colors[Math.min(o.klass, colors.length) - 1];
+            L.marker([o.lat, o.lng], { icon: L.divIcon({ className: 'rank-marker', html: `<span style="background:${color}">${o.position}</span>`, iconSize: [26, 26] }) })
+                .bindTooltip(o.name).addTo(map);
+            points.push([o.lat, o.lng]);
+        }
+        plan.brigades.forEach((b, i) => {
+            L.marker([b.lat, b.lng], { icon: L.divIcon({ className: 'brigade-marker', html: `<span>Б${i + 1}</span>`, iconSize: [26, 26] }) })
+                .bindTooltip(b.name).addTo(map);
+            points.push([b.lat, b.lng]);
+            let prev = [b.lat, b.lng];
+            for (const t of b.tasks) {
+                L.polyline([prev, [t.lat, t.lng]], { color: t.in_time ? '#2c3e50' : '#c0392b', weight: 2, dashArray: '6 6' }).addTo(map);
+                prev = [t.lat, t.lng];
+            }
+        });
+        if (points.length) { map.fitBounds(points, { padding: [30, 30] }); } else { map.setView([55.75, 37.6], 8); }
+    </script>
+</body>
+</html>

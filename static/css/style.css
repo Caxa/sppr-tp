@@ -1,0 +1,1146 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+}
+
+.app-container {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    height: 100vh;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: #f2f2f2;
+    border-right: 1px solid #ccc;
+    overflow-y: auto;
+}
+
+.sidebar h1 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+#object-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#object-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 4px;
+}
+
+#object-form input {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.form-section-title {
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-top: 6px;
+    text-transform: uppercase;
+}
+
+.form-hint {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.4;
+}
+
+#object-form button,
+.danger-btn {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#object-form button {
+    background: #2f6fdb;
+    color: #fff;
+    margin-top: 4px;
+}
+
+#object-form button:hover {
+    background: #2559b3;
+}
+
+.danger-btn {
+    background: #d9463d;
+    color: #fff;
+}
+
+.danger-btn:hover {
+    background: #b8382f;
+}
+
+/* Шапка пользователя */
+.user-info-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #eef2f9;
+    border: 1px solid #cddcf0;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.user-info-bar code {
+    background: #dbe6f6;
+    padding: 1px 4px;
+    border-radius: 3px;
+}
+
+/* Страница входа */
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #f2f2f2;
+}
+
+.login-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 340px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.login-box h1 {
+    font-size: 22px;
+    text-align: center;
+}
+
+.login-subtitle {
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.login-tabs {
+    display: flex;
+    gap: 4px;
+}
+
+.login-tab {
+    flex: 1;
+    padding: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #f7f7f7;
+    color: #555;
+    cursor: pointer;
+}
+
+.login-tab.active {
+    background: #2f6fdb;
+    color: #fff;
+    border-color: #2f6fdb;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.login-form label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 4px;
+}
+
+.login-form input {
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.login-form button {
+    padding: 10px;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    background: #2f6fdb;
+    color: #fff;
+    cursor: pointer;
+}
+
+.login-form button:hover {
+    background: #2559b3;
+}
+
+.login-error {
+    padding: 8px 10px;
+    font-size: 13px;
+    background: #fdeaea;
+    color: #b8382f;
+    border-radius: 4px;
+}
+
+/* Режим клика по карте */
+.placement-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    background: #fff3cd;
+    border: 1px solid #ffe08a;
+    border-radius: 6px;
+}
+
+.placement-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.placement-toggle-secondary {
+    font-size: 12px;
+    color: #666;
+}
+
+#map.placement-mode {
+    cursor: crosshair !important;
+}
+
+/* Импорт JSON */
+.import-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.import-panel label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 4px;
+}
+
+.import-panel input,
+.import-panel select {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+#objects-import-report {
+    font-size: 12px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+#objects-import-report .import-summary {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+#objects-import-report .import-error {
+    padding: 3px 6px;
+    border-radius: 4px;
+    margin-bottom: 2px;
+    background: #fdeaea;
+    color: #b8382f;
+    word-break: break-word;
+}
+
+#geo-layers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.geo-layer-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px;
+    background: #f7f7f7;
+    border-radius: 4px;
+}
+
+.geo-layer-item label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    flex: 1;
+}
+
+.geo-layer-delete-btn {
+    border: none;
+    border-radius: 4px;
+    background: #d9463d;
+    color: #fff;
+    cursor: pointer;
+    padding: 2px 8px;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.geo-layer-delete-btn:hover {
+    background: #b8382f;
+}
+
+.primary-btn {
+    background: #1e9e5a;
+    color: #fff;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 12px;
+}
+
+.primary-btn:hover {
+    background: #167a45;
+}
+
+/* Проверка удалённости */
+.coverage-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.coverage-panel label {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    gap: 4px;
+}
+
+.coverage-panel input,
+.coverage-panel select {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.coverage-custom-coords {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.secondary-btn {
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    background: #8e5fd6;
+    color: #fff;
+}
+
+.secondary-btn:hover {
+    background: #7345b8;
+}
+
+#coverage-results {
+    font-size: 12px;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+#coverage-results .coverage-summary {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+#coverage-results .coverage-item {
+    padding: 3px 6px;
+    border-radius: 4px;
+    margin-bottom: 2px;
+}
+
+#coverage-results .coverage-item.ok {
+    background: #e3f7e9;
+    color: #1e7a3d;
+}
+
+#coverage-results .coverage-item.fail {
+    background: #fdeaea;
+    color: #b8382f;
+}
+
+.main-area {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#map {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+
+#objects-table {
+    width: 100%;
+    border-collapse: collapse;
+    max-height: 220px;
+    overflow: auto;
+    display: block;
+    background: #fff;
+}
+
+#objects-table thead,
+#objects-table tbody {
+    display: table;
+    width: 100%;
+    min-width: 1000px;
+    table-layout: fixed;
+}
+
+#objects-table th,
+#objects-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-size: 13px;
+}
+
+#objects-table th {
+    background: #eee;
+}
+
+.delete-row-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    border: none;
+    border-radius: 4px;
+    background: #d9463d;
+    color: #fff;
+    cursor: pointer;
+}
+
+.delete-row-btn:hover {
+    background: #b8382f;
+}
+
+.version-badge {
+    font-size: 14px;
+    font-weight: 600;
+    color: #5a6a7a;
+}
+
+.orr-shape-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 6px;
+}
+
+.orr-shape-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid #8a9bb0;
+    background: #eef2f6;
+    color: #2c3e50;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.orr-shape-btn:first-child {
+    border-radius: 4px 0 0 4px;
+}
+
+.orr-shape-btn:last-child {
+    border-radius: 0 4px 4px 0;
+}
+
+.orr-shape-btn.is-active {
+    background: #2c5f8a;
+    border-color: #2c5f8a;
+    color: #fff;
+    font-weight: 600;
+}
+
+/* --- ТП-Приоритет --- */
+#object-form select,
+.coverage-panel select {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+}
+
+details.import-panel > summary {
+    cursor: pointer;
+    margin: 0;
+}
+
+details.import-panel[open] > summary {
+    margin-bottom: 4px;
+}
+
+.button-row {
+    display: flex;
+    gap: 6px;
+}
+
+.button-row button {
+    flex: 1;
+}
+
+.criteria-legend {
+    font-size: 12px;
+    padding-left: 16px;
+    line-height: 1.4;
+    color: #444;
+}
+
+.expertise-table-wrap {
+    overflow-x: auto;
+}
+
+.expertise-table {
+    border-collapse: collapse;
+    font-size: 12px;
+    width: 100%;
+}
+
+.expertise-table th,
+.expertise-table td {
+    border: 1px solid #ddd;
+    padding: 2px 4px;
+    text-align: center;
+}
+
+.expertise-table th {
+    background: #eee;
+}
+
+.expertise-table input {
+    width: 40px;
+    padding: 2px;
+    font-size: 12px;
+    text-align: center;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+.expertise-total td {
+    background: #f4f6f9;
+    font-weight: bold;
+}
+
+#queue-summary,
+#expertise-result {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.coverage-item {
+    padding: 6px 8px;
+    border-radius: 4px;
+    line-height: 1.35;
+}
+
+.coverage-item.ok {
+    background: #e3f7e9;
+    color: #1e7a3d;
+}
+
+.coverage-item.fail {
+    background: #fdeaea;
+    color: #b8382f;
+}
+
+.queue-note {
+    font-size: 12px;
+    color: #555;
+}
+
+.rank-marker span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.rank-marker-late span {
+    border-color: #000;
+    border-style: dashed;
+}
+
+.rank-marker-idle {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #7f8c8d;
+}
+
+#objects-table {
+    max-height: 280px;
+}
+
+#objects-table .col-narrow {
+    width: 44px;
+}
+
+#objects-table .col-num {
+    width: 100px;
+    text-align: right;
+}
+
+#objects-table .col-wide {
+    width: 30%;
+}
+
+.cell-sub {
+    font-size: 11px;
+    color: #888;
+}
+
+.row-late td {
+    background: #fdeaea;
+}
+
+.row-idle td {
+    color: #888;
+}
+
+.status-select {
+    padding: 2px 4px;
+    font-size: 12px;
+}
+
+/* --- СППР ТП 1.0: вкладки, бригады, чат --- */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.tab-btn {
+    flex: 1 1 30%;
+    padding: 7px 6px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 1px solid #8a9bb0;
+    border-radius: 4px;
+    background: #eef2f6;
+    color: #2c3e50;
+    cursor: pointer;
+}
+
+.tab-btn.is-active {
+    background: #2c5f8a;
+    border-color: #2c5f8a;
+    color: #fff;
+}
+
+.tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tab-panel.is-active {
+    display: flex;
+}
+
+.panel-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+.panel-box > summary {
+    cursor: pointer;
+}
+
+.panel-box form,
+.panel-box label.field,
+.tab-panel > label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.panel-box form label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+}
+
+.panel-box input,
+.panel-box select,
+.tab-panel > label.field input {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.panel-box form button[type="submit"] {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    background: #2f6fdb;
+    color: #fff;
+    cursor: pointer;
+}
+
+.link-btn {
+    display: block;
+    padding: 9px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: #2c5f8a;
+    background: #e8f0f8;
+    border: 1px solid #b7cce3;
+    border-radius: 4px;
+    text-decoration: none;
+}
+
+.brigade-plan {
+    font-size: 12px;
+    padding: 6px 8px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+.brigade-plan ol {
+    margin: 4px 0 0 18px;
+}
+
+.brigade-plan .late {
+    color: #b8382f;
+}
+
+.list-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.brigade-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.brigade-card.is-dead {
+    background: #fdeaea;
+}
+
+.brigade-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brigade-card input[type="range"] {
+    width: 100%;
+}
+
+.brigade-card .button-row button {
+    font-size: 11px;
+    padding: 5px 4px;
+}
+
+.brigade-marker span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 22px;
+    background: #2c3e50;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    color: #fff;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.brigade-marker small {
+    display: block;
+    text-align: center;
+    font-size: 10px;
+    font-weight: bold;
+    color: #2c3e50;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 3px;
+}
+
+.brigade-marker-dead span {
+    background: #7f8c8d;
+    text-decoration: line-through;
+}
+
+.chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 160px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.chat-msg {
+    padding: 6px 9px;
+    border-radius: 8px;
+    line-height: 1.4;
+    max-width: 95%;
+}
+
+.chat-user {
+    align-self: flex-end;
+    background: #dbe6f6;
+}
+
+.chat-assistant {
+    align-self: flex-start;
+    background: #f1f1f1;
+}
+
+.chat-input-row textarea {
+    width: 100%;
+    padding: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+#voice-btn.is-listening {
+    background: #d9463d;
+}
+
+.orr-shape-toggle {
+    display: flex;
+}
+
+.tab-btn-strike.is-active {
+    background: #b8382f;
+    border-color: #b8382f;
+}
+
+.strike-toggle {
+    padding: 6px 8px;
+    background: #fdeaea;
+    border: 1px solid #f3b5b0;
+    border-radius: 6px;
+}
+
+#map.strike-mode {
+    cursor: crosshair !important;
+}
+
+.strike-list {
+    font-size: 12px;
+    padding-left: 16px;
+    margin: 0;
+}
+
+.main-area {
+    position: relative;
+}
+
+.chat-fab {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1000;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #fff;
+    background: #1e9e5a;
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+
+.chat-fab:hover {
+    background: #167a45;
+}
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.chip {
+    padding: 4px 9px;
+    font-size: 12px;
+    color: #2c5f8a;
+    background: #e8f0f8;
+    border: 1px solid #b7cce3;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.chip:hover {
+    background: #d4e3f3;
+}
+
+.suit-layers .orr-shape-btn {
+    font-size: 11px;
+    padding: 6px 4px;
+}
+
+.suit-layers .orr-shape-btn:not(:first-child):not(:last-child) {
+    border-radius: 0;
+    border-left: none;
+}
+
+.suit-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 12px;
+}
+
+.suit-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    vertical-align: -1px;
+    border: 1px solid #888;
+    background: var(--c);
+}
+
+#map.zone-draw-mode {
+    cursor: crosshair !important;
+}
+
+.zone-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    font-size: 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.hazard-marker span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    background: #8e1b1b;
+    color: #fff;
+    font-weight: bold;
+    font-size: 12px;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.suit-layers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+}
+
+.suit-layers .orr-shape-btn,
+.suit-layers .orr-shape-btn:not(:first-child):not(:last-child) {
+    border: 1px solid #8a9bb0;
+    border-radius: 4px;
+}
+
+.cell-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #111;
+    text-align: center;
+    text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.cand-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.cand-table th,
+.cand-table td {
+    border: 1px solid #ddd;
+    padding: 3px 5px;
+    text-align: left;
+}
+
+.cand-table tr.cand-row {
+    cursor: pointer;
+}
+
+.cand-table tr.cand-best td {
+    background: #e3f7e9;
+    font-weight: bold;
+}
+
+.cand-table tr.cand-late td {
+    color: #b8382f;
+}
+
+/* Круглая кнопка переключения карт «Обстановка / Пригодность» — справа снизу на карте */
+.map-mode-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 14px !important;
+}
+
+.map-mode-btn {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 42px;
+    color: #2c4a6e;
+    background: #fff;
+    border: 2px solid #2c4a6e;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+}
+
+.map-mode-btn.is-active {
+    color: #fff;
+    background: #1e9e5a;
+    border-color: #167a45;
+}
+
+.map-suit-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 380px;
+    padding: 8px 12px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.map-suit-panel[hidden] {
+    display: none;
+}
+
+.map-suit-panel select {
+    margin-left: 6px;
+    font-size: 13px;
+}
+
+.map-suit-status {
+    color: #555;
+}
+
+/* Плашка фоновой задачи поверх карты */
+.bg-job {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    max-width: 60%;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(44, 74, 110, 0.95);
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.bg-job[hidden] {
+    display: none;
+}

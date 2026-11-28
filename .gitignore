@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.DS_Store
+
+# рабочие данные: личная база, ключ сессий, кэши и базы рельефа (скачиваются по инструкции)
+data/*
+!data/msc.mbtiles
+!data/.gitkeep
+test_data/DEMO_ACCOUNT.md

@@ -1,0 +1,14 @@
+# Запуск: docker compose up --build
+# http://localhost:8002
+services:
+  tp-priority:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tp_priority:latest
+    container_name: tp_priority
+    ports:
+      - "${PORT:-8002}:8000"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

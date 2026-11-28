@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СППР ТП</title>
+    <link rel="stylesheet" href="/static/lib/leaflet/leaflet.css">
+    <link rel="stylesheet" href="/static/css/style.css?v={{ static_version }}">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <h1>СППР ТП <span class="version-badge">1.0</span></h1>
+
+            <div class="user-info-bar">
+                <span>{{ display_name }} (<code>{{ username }}</code>)</span>
+                <button id="logout-btn" type="button" class="secondary-btn">Выйти</button>
+            </div>
+
+            <nav class="tabs" role="tablist">
+                <button type="button" class="tab-btn is-active" data-tab="plan">План</button>
+                <button type="button" class="tab-btn" data-tab="assistant">Помощник</button>
+                <button type="button" class="tab-btn tab-btn-strike" data-tab="strike">Удар</button>
+                <button type="button" class="tab-btn" data-tab="brigades">Бригады</button>
+                <button type="button" class="tab-btn" data-tab="objects">Объекты</button>
+                <button type="button" class="tab-btn" data-tab="depot">Склады</button>
+                <button type="button" class="tab-btn" data-tab="settings">Настройки</button>
+            </nav>
+
+            <!-- План -->
+            <section class="tab-panel is-active" data-panel="plan">
+                <label class="field">
+                    Директивный срок открытия движения, сут
+                    <input type="number" id="plan-deadline" min="0.1" step="any" value="10">
+                </label>
+                <button id="plan-btn" type="button" class="primary-btn">Рассчитать план восстановления</button>
+                <div id="plan-summary"></div>
+                <div id="plan-brigades"></div>
+                <a id="plan-print-link" href="/plan/print" target="_blank" class="link-btn">Открыть план для печати и отправки бригадам</a>
+
+                <details class="panel-box">
+                    <summary class="form-section-title">Экспертиза (методика, табл. 3.4)</summary>
+                    <p class="form-hint">
+                        Баллы экспертов по критериям K1'&ndash;K4' (больше балл &mdash; важнее).
+                        По умолчанию &mdash; оценки 8 экспертов из методики.
+                    </p>
+                    <ul id="criteria-legend" class="criteria-legend"></ul>
+                    <div class="expertise-table-wrap">
+                        <table id="expertise-table" class="expertise-table"></table>
+                    </div>
+                    <div class="button-row">
+                        <button id="expert-add-btn" type="button" class="secondary-btn">+ эксперт</button>
+                        <button id="expert-remove-btn" type="button" class="secondary-btn">&minus; эксперт</button>
+                    </div>
+                    <div class="button-row">
+                        <button id="expertise-save-btn" type="button" class="secondary-btn">Пересчитать</button>
+                        <button id="expertise-reset-btn" type="button" class="secondary-btn">Из методики</button>
+                    </div>
+                    <div id="expertise-result"></div>
+                </details>
+            </section>
+
+            <!-- Помощник -->
+            <section class="tab-panel" data-panel="assistant">
+                <div id="assistant-status" class="form-hint"></div>
+                <p class="form-section-title">Быстрые вопросы</p>
+                <div class="chip-row">
+                    <button type="button" class="chip" data-ask="Доложи обстановку: что поражено, что с бригадами, успеваем ли к сроку?">Обстановка</button>
+                    <button type="button" class="chip" data-ask="Что восстанавливаем первым и почему?">Что первым и почему</button>
+                    <button type="button" class="chip" data-ask="Какие объекты не успеваем восстановить к сроку и что нужно, чтобы успеть?">Что не успеваем</button>
+                    <button type="button" class="chip" data-ask="Какая бригада самая загруженная и какие у неё задачи?">Загрузка бригад</button>
+                    <button type="button" class="chip" data-ask="Сколько бригад по 400 чел·ч в сутки нужно добавить, чтобы уложиться в срок?">Сколько сил добавить</button>
+                    <button type="button" class="chip" data-ask="Объясни, как методика определяет приоритет объекта.">Как работает методика</button>
+                </div>
+                <div id="chat-log" class="chat-log"></div>
+                <div class="chat-input-row">
+                    <textarea id="chat-input" rows="3" placeholder="Например: мост через Пахру повреждён, бригада 2 потеряла 50 %, срок 7 суток"></textarea>
+                </div>
+                <div class="button-row">
+                    <button id="voice-btn" type="button" class="secondary-btn" title="Говорите после сигнала">🎤 Голос</button>
+                    <button id="chat-send-btn" type="button" class="primary-btn">Отправить</button>
+                </div>
+                <label class="placement-toggle">
+                    <input type="checkbox" id="use-llm-toggle" checked>
+                    Использовать ИИ (Ollama); без галочки &mdash; только разбор команд
+                </label>
+                <p class="form-hint">
+                    Помощник понимает: «объект N повреждён / восстановлен», «бригада N потеряла 50 %»,
+                    «бригада уничтожена», «срок 7 суток», «рассчитай план», вопросы по методике.
+                </p>
+            </section>
+
+            <!-- Удар противника -->
+            <section class="tab-panel" data-panel="strike">
+                <p class="form-hint">
+                    Кликните по карте — там центр зоны поражения. Всё, что внутри круга, получает
+                    поражение: объекты становятся «поражён», бригады теряют часть состава. План пересчитывается.
+                </p>
+                <label class="placement-toggle strike-toggle">
+                    <input type="checkbox" id="strike-mode-toggle" checked>
+                    Клик по карте задаёт центр удара
+                </label>
+                <label class="field">Радиус зоны: <output id="strike-radius-out">5 км</output>
+                    <input type="range" id="strike-radius" min="0.5" max="60" step="0.5" value="5">
+                </label>
+                <label class="field">Потери бригад в зоне: <output id="strike-loss-out">50 %</output>
+                    <input type="range" id="strike-loss" min="0" max="100" step="5" value="50">
+                </label>
+                <label class="placement-toggle">
+                    <input type="checkbox" id="strike-objects-toggle" checked>
+                    Поражать объекты в зоне
+                </label>
+                <div id="strike-preview" class="form-hint">Центр не задан.</div>
+                <button id="strike-btn" type="button" class="danger-btn" disabled>Нанести удар</button>
+                <div id="strike-results"></div>
+                <button id="strike-clear-btn" type="button" class="secondary-btn">Убрать зоны с карты</button>
+            </section>
+
+            <!-- Бригады -->
+            <section class="tab-panel" data-panel="brigades">
+                <div id="brigades-list" class="list-box"></div>
+                <details class="panel-box" open>
+                    <summary class="form-section-title">Добавить бригаду</summary>
+                    <label class="placement-toggle">
+                        <input type="checkbox" id="brigade-placement-toggle">
+                        Клик по карте задаёт координаты
+                    </label>
+                    <form id="brigade-form">
+                        <label>Название <input type="text" name="name" required placeholder="1-я восстановительная бригада"></label>
+                        <label>Широта <input type="number" name="lat" step="any" required></label>
+                        <label>Долгота <input type="number" name="lng" step="any" required></label>
+                        <label>Производительность при 100 %, чел·ч в сутки <input type="number" name="productivity" step="any" min="1" value="400" required></label>
+                        <label>Боеспособность, % <input type="number" name="strength" step="any" min="0" max="100" value="100" required></label>
+                        <label>Скорость выдвижения, км/ч <input type="number" name="speed_kmh" step="any" min="1" value="30" required></label>
+                        <button type="submit">Сохранить</button>
+                    </form>
+                </details>
+            </section>
+
+            <!-- Объекты -->
+            <section class="tab-panel" data-panel="objects">
+                <details class="panel-box" open>
+                    <summary class="form-section-title">Добавить объект</summary>
+                    <label class="placement-toggle">
+                        <input type="checkbox" id="placement-mode-toggle">
+                        Клик по карте задаёт координаты
+                    </label>
+                    <form id="object-form">
+                        <label>Название <input type="text" name="name" required></label>
+                        <label>Широта <input type="number" name="lat" step="any" required></label>
+                        <label>Долгота <input type="number" name="lng" step="any" required></label>
+                        <label>Тип
+                            <select name="obj_type">
+                                <option value="bridge">Мост</option>
+                                <option value="station">Станция</option>
+                                <option value="stretch">Перегон</option>
+                                <option value="tunnel">Тоннель</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </label>
+                        <label>Роль в сети
+                            <select name="role">
+                                <option value="barrier">Барьерный (обхода нет)</option>
+                                <option value="node">Узловой (сходятся линии)</option>
+                                <option value="pass">Проходной</option>
+                            </select>
+                        </label>
+                        <label>Грузонапряжённость, млн т·км/км в год <input type="number" name="cargo" step="any" min="0" required></label>
+                        <label>Трудоёмкость восстановления, чел·ч <input type="number" name="labor" step="any" min="1" required></label>
+                        <label>Состояние
+                            <select name="status">
+                                <option value="intact">Цел</option>
+                                <option value="damaged">Поражён</option>
+                                <option value="in_repair">В ремонте</option>
+                                <option value="restored">Восстановлен</option>
+                            </select>
+                        </label>
+                        <details>
+                            <summary class="form-hint">Опасный объект (ПОО) — штраф окрестности и красная зона</summary>
+                            <label class="placement-toggle"><input type="checkbox" name="hazard"> Потенциально опасный объект</label>
+                            <label>Вид опасности
+                                <select name="hazard_type">
+                                    <option value="chemical">Химический</option>
+                                    <option value="radiation">Радиационный</option>
+                                    <option value="dam">Плотина / ГТС</option>
+                                    <option value="ammo">Склад боеприпасов</option>
+                                    <option value="fuel">Топливо / ГСМ</option>
+                                    <option value="other">Другое</option>
+                                </select>
+                            </label>
+                            <label>Красный радиус, км (ни людей, ни складов) <input type="number" name="hazard_radius_km" step="0.5" min="0" value="5"></label>
+                        </details>
+                        <details>
+                            <summary class="form-hint">Параметры для расчёта складов (можно не заполнять)</summary>
+                            <label>Q_max, т (0 &mdash; по трудоёмкости) <input type="number" name="q_max" step="any" min="0" value="0"></label>
+                            <label>T_пд, ч (допустимая доставка СВМК) <input type="number" name="t_pd_hours" step="any" min="0.1" value="8"></label>
+                            <label>P_дос <input type="number" name="p_delivery" step="any" min="0" max="1" value="0.7"></label>
+                            <label>P_п <input type="number" name="p_damage" step="any" min="0" max="1" value="0.5"></label>
+                            <label>Число ударов a <input type="number" name="strikes_count" step="1" min="0" value="1"></label>
+                        </details>
+                        <button type="submit">Сохранить</button>
+                    </form>
+                </details>
+                <details class="panel-box">
+                    <summary class="form-section-title">Импорт объектов (JSON)</summary>
+                    <input type="file" id="objects-import-file" accept="application/json">
+                    <button id="objects-import-file-btn" type="button" class="secondary-btn">Импортировать файл</button>
+                    <div id="objects-import-report"></div>
+                </details>
+                <button id="clear-db-btn" type="button" class="danger-btn">Удалить все объекты</button>
+            </section>
+
+            <!-- Склады -->
+            <section class="tab-panel" data-panel="depot">
+                <p class="form-hint">
+                    Методика размещения складов СВМК (гл. 2.2): точки M1 (по Q_max), M2 (по Q_рв),
+                    M3 (по приоритету из очереди восстановления) и область рациональных решений.
+                </p>
+                <div class="orr-shape-toggle" role="group">
+                    <button type="button" class="orr-shape-btn is-active" data-orr-shape="polygon">Область</button>
+                    <button type="button" class="orr-shape-btn" data-orr-shape="circle">Круг</button>
+                </div>
+                <button id="depot-btn" type="button" class="primary-btn">Рассчитать область для склада</button>
+                <div id="depot-results"></div>
+                <details class="panel-box">
+                    <summary class="form-section-title">Проверка допустимой удалённости</summary>
+                    <label class="field">Скорость доставки, км/ч <input type="number" id="coverage-speed" step="any" min="1" value="40"></label>
+                    <label class="field">Точка склада
+                        <select id="coverage-point-select">
+                            <option value="m1">M1 (по Q_max)</option>
+                            <option value="m2">M2 (по Q_рв)</option>
+                            <option value="m3">M3 (по приоритету)</option>
+                        </select>
+                    </label>
+                    <button id="coverage-check-btn" type="button" class="secondary-btn">Проверить</button>
+                    <div id="coverage-results"></div>
+                </details>
+                <button id="depot-clear-btn" type="button" class="secondary-btn">Убрать с карты</button>
+
+                <p class="form-section-title">Пригодность территории (СВМ-2, ред. v7)</p>
+                <p class="form-hint">Внутри окружности Ω по точкам M1–M3 строятся три сетки — объектная, рельефная,
+                    растительная; их сумма даёт K_тер, а SSI = G · K_тер. Кандидаты проверяются на срок доставки по дорогам.</p>
+                <label class="field">Шаг сетки
+                    <select id="suit-step">
+                        <option value="">Авто (R/8, от 0,25 до 2 км)</option>
+                        <option value="0.5">0,5 км</option>
+                        <option value="1">1 км</option>
+                        <option value="2">2 км</option>
+                    </select>
+                </label>
+                <label class="field">Минимальный радиус Ω, км <input type="number" id="suit-rmin" step="0.5" min="0.5" value="3"></label>
+                <label class="field">Скорость доставки СВМК, км/ч <input type="number" id="suit-speed" step="any" min="1" value="40"></label>
+                <label class="field">Погрузка и разгрузка, ч <input type="number" id="suit-load" step="0.25" min="0" value="1"></label>
+                <label class="field">Площадка
+                    <select id="suit-group">
+                        <option value="1">Одна ячейка</option>
+                        <option value="2">Группа 2×2 смежные ячейки</option>
+                    </select>
+                </label>
+                <label class="field">Число складов
+                    <select id="suit-depots">
+                        <option value="0">Авто — наименьшее, чтобы успеть везде</option>
+                        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                    </select>
+                </label>
+                <label class="placement-toggle"><input type="checkbox" id="suit-fetch" checked> Догружать рельеф и местность из сети, если нет в базе</label>
+                <button id="suit-btn" type="button" class="primary-btn">Рассчитать карту пригодности</button>
+                <div id="suit-progress" class="form-hint"></div>
+                <div class="suit-layers" role="group">
+                    <button type="button" class="orr-shape-btn is-active" data-layer="ssi">Итог SSI</button>
+                    <button type="button" class="orr-shape-btn" data-layer="k_ter">K тер</button>
+                    <button type="button" class="orr-shape-btn" data-layer="s_ob">Объекты</button>
+                    <button type="button" class="orr-shape-btn" data-layer="s_rel">Рельеф</button>
+                    <button type="button" class="orr-shape-btn" data-layer="s_rast">Растит.</button>
+                    <button type="button" class="orr-shape-btn" data-layer="g">G</button>
+                </div>
+                <div id="suit-legend" class="suit-legend"></div>
+                <div id="suit-summary"></div>
+                <div id="suit-candidates"></div>
+                <div class="button-row">
+                    <a id="suit-export" class="link-btn" href="/api/suitability/export.csv" hidden>Скачать таблицу CSV</a>
+                    <button id="suit-clear-btn" type="button" class="secondary-btn">Убрать сетку</button>
+                </div>
+
+                <details class="panel-box">
+                    <summary class="form-section-title">Зоны оператора (болото, вода, ДРГ, охранная)</summary>
+                    <p class="form-hint">Выберите вид зоны, нажмите «Рисовать», ставьте точки на карте кликами,
+                        двойной клик — закончить.</p>
+                    <label class="field">Вид зоны
+                        <select id="zone-kind">
+                            <option value="exclusion">Исключение: вода, болото, пойма, охранная зона</option>
+                            <option value="penalty">Штраф: зона ДРГ / артиллерии (−30…−50)</option>
+                            <option value="forest">Лес (+10 маскировка, −15 сложность)</option>
+                            <option value="bonus">Бонус (ровная площадка, подъезд)</option>
+                        </select>
+                    </label>
+                    <label class="field">Название <input type="text" id="zone-name" placeholder="например: болото у Нерской"></label>
+                    <label class="field">Баллы (для штрафа/бонуса; 0 — по методике) <input type="number" id="zone-value" min="0" max="100" step="5" value="0"></label>
+                    <div class="button-row">
+                        <button id="zone-draw-btn" type="button" class="secondary-btn">✏ Рисовать</button>
+                        <button id="zone-cancel-btn" type="button" class="secondary-btn" disabled>Отмена</button>
+                    </div>
+                    <div id="zones-list" class="list-box"></div>
+                </details>
+            </section>
+
+            <!-- Настройки -->
+            <section class="tab-panel" data-panel="settings">
+                <label class="placement-toggle">
+                    <input type="checkbox" id="online-tiles-toggle">
+                    Подгружать карту из интернета (OpenStreetMap) и сохранять в кэш
+                </label>
+                <p class="form-hint" id="tile-cache-info"></p>
+                <p class="form-hint">
+                    Локально есть карта Москвы и области. С этой галочкой любой просмотренный район
+                    скачивается и затем доступен без сети.
+                </p>
+                <p class="form-section-title">База рельефа планеты</p>
+                <label class="field">Вариант базы
+                    <select id="terrain-variant"></select>
+                </label>
+                <p class="form-hint" id="terrain-info">…</p>
+                <label class="field">Детальность (зум): <output id="terrain-zoom-out">8</output>
+                    <input type="range" id="terrain-zoom" min="5" max="11" step="1" value="8"></label>
+                <label class="field">Район
+                    <select id="terrain-bbox">
+                        <option value="variant">Весь район выбранной базы</option>
+                        <option value="view">Текущий вид карты</option>
+                    </select>
+                </label>
+                <div class="button-row">
+                    <button id="terrain-download-btn" type="button" class="secondary-btn">Скачать рельеф</button>
+                    <button id="terrain-stop-btn" type="button" class="secondary-btn">Стоп</button>
+                </div>
+                <p class="form-hint">Объём на зуме 8: вся планета ≈ 5 ГБ, Россия и соседи ≈ 0,8 ГБ.
+                    Район расчёта догружается автоматически в нужной детальности в выбранную базу.</p>
+                <label class="field">Модель Ollama
+                    <input type="text" id="ollama-model" placeholder="qwen2.5:7b">
+                </label>
+                <button id="settings-save-btn" type="button" class="secondary-btn">Сохранить</button>
+            </section>
+        </aside>
+
+        <main class="main-area">
+            <div id="map"></div>
+            <div id="bg-job" class="bg-job" hidden></div>
+            <button type="button" id="map-mode-btn" class="map-mode-btn" title="Показать карту пригодности" aria-label="Переключить карту">▦</button>
+            <div id="map-suit-panel" class="map-suit-panel" hidden>
+                <label>Показать
+                    <select id="map-suit-layer">
+                        <option value="ssi">Итог: где ставить склад</option>
+                        <option value="s_rel">Рельеф, вода, болота</option>
+                        <option value="s_ob">Близость к объектам и дорогам</option>
+                        <option value="s_rast">Лес</option>
+                        <option value="k_ter">Коэффициент местности</option>
+                        <option value="g">Близость к M1–M3</option>
+                    </select>
+                </label>
+                <label>Складов
+                    <select id="map-suit-depots">
+                        <option value="0">авто</option>
+                        <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                    </select>
+                </label>
+                <div id="map-suit-legend" class="suit-legend"></div>
+                <div id="map-suit-bgnote" class="map-suit-status"></div>
+                <div id="map-suit-status" class="map-suit-status"></div>
+            </div>
+            <button type="button" id="chat-fab" class="chat-fab">💬 Спросить ИИ</button>
+            <table id="objects-table">
+                <thead>
+                    <tr>
+                        <th class="col-narrow">№</th>
+                        <th>Объект</th>
+                        <th>Роль</th>
+                        <th class="col-num">Груз</th>
+                        <th class="col-num">Труд., чел·ч</th>
+                        <th class="col-wide">Почему на этом месте</th>
+                        <th>Бригада, сроки</th>
+                        <th>Состояние</th>
+                        <th class="col-narrow"></th>
+                    </tr>
+                </thead>
+                <tbody id="objects-table-body"></tbody>
+            </table>
+        </main>
+    </div>
+
+    <script src="/static/lib/leaflet/leaflet.js"></script>
+    <script src="/static/js/app.js?v={{ static_version }}"></script>
+</body>
+</html>

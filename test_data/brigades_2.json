@@ -1,0 +1,4 @@
+[
+  {"name": "1-я восстановительная бригада", "lat": 55.70, "lng": 37.95, "productivity": 450, "strength": 100, "speed_kmh": 30},
+  {"name": "2-я восстановительная бригада", "lat": 55.35, "lng": 38.70, "productivity": 400, "strength": 100, "speed_kmh": 30}
+]

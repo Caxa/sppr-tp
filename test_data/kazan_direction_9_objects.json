@@ -1,0 +1,11 @@
+[
+  {"name": "Узел Люберцы", "lat": 55.678, "lng": 37.898, "obj_type": "station", "role": "node", "cargo": 85, "labor": 4200, "status": "damaged"},
+  {"name": "Перегон Малаховка — Удельная", "lat": 55.632, "lng": 38.030, "obj_type": "stretch", "role": "pass", "cargo": 85, "labor": 700, "status": "damaged"},
+  {"name": "Узловая станция Раменское", "lat": 55.567, "lng": 38.226, "obj_type": "station", "role": "node", "cargo": 70, "labor": 2600, "status": "damaged"},
+  {"name": "Мост через р. Пахру", "lat": 55.520, "lng": 38.120, "obj_type": "bridge", "role": "barrier", "cargo": 40, "labor": 3800, "status": "damaged"},
+  {"name": "Мост через р. Москву у Бронниц", "lat": 55.425, "lng": 38.255, "obj_type": "bridge", "role": "barrier", "cargo": 62, "labor": 9600, "status": "damaged"},
+  {"name": "Путепровод Фаустово", "lat": 55.450, "lng": 38.470, "obj_type": "tunnel", "role": "pass", "cargo": 62, "labor": 1500, "status": "in_repair"},
+  {"name": "Станция Воскресенск", "lat": 55.320, "lng": 38.680, "obj_type": "station", "role": "node", "cargo": 55, "labor": 5200, "status": "damaged"},
+  {"name": "Мост через р. Нерскую", "lat": 55.380, "lng": 38.580, "obj_type": "bridge", "role": "barrier", "cargo": 48, "labor": 2200, "status": "intact"},
+  {"name": "Перегон Конобеево — Шиферная", "lat": 55.250, "lng": 38.750, "obj_type": "stretch", "role": "pass", "cargo": 50, "labor": 400, "status": "restored"}
+]
